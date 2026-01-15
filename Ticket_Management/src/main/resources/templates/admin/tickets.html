@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>All Tickets - Admin Dashboard</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-brand">
+                <a th:href="@{/admin/dashboard}">Ticket Management</a>
+            </div>
+            <div class="nav-menu">
+                <a th:href="@{/admin/dashboard}" class="nav-link">Dashboard</a>
+                <a th:href="@{/admin/tickets}" class="nav-link active">All Tickets</a>
+                <a th:href="@{/employee/dashboard}" class="nav-link">Employee View</a>
+                <form th:action="@{/logout}" method="post" class="nav-link-form">
+                    <button type="submit" class="nav-link btn-logout">Logout</button>
+                </form>
+            </div>
+        </div>
+    </nav>
+
+    <main class="main-content">
+        <div class="container">
+            <div class="page-header">
+                <div>
+                    <h1>All Service Requests</h1>
+                    <p class="text-muted">Manage and reassign tickets</p>
+                </div>
+            </div>
+
+            <div th:if="${success}" class="alert alert-success" th:text="${success}">Success message</div>
+            <div th:if="${error}" class="alert alert-error" th:text="${error}">Error message</div>
+
+            <div th:if="${services == null || services.isEmpty()}" class="empty-state">
+                <div class="empty-icon">📭</div>
+                <h3>No Tickets Found</h3>
+                <p>There are no service requests in the system yet.</p>
+            </div>
+
+            <div th:if="${services != null && !services.isEmpty()}" class="tickets-grid">
+                <div th:each="service : ${services}" class="ticket-tile">
+                    <div class="tile-header">
+                        <div class="tile-title-section">
+                            <span class="tile-id">#<span th:text="${service.id}">1</span></span>
+                            <h3 class="tile-title" th:text="${service.title}">Ticket Title</h3>
+                        </div>
+                        <span class="badge tile-status" 
+                              th:classappend="${service.status.name() == 'OPEN' ? 'badge-success' : 
+                                              service.status.name() == 'IN_PROGRESS' ? 'badge-warning' : 
+                                              'badge-secondary'}"
+                              th:text="${service.status}">OPEN</span>
+                    </div>
+                    
+                    <div class="tile-body">
+                        <p class="tile-description" th:text="${service.description}">Ticket description</p>
+                        
+                        <div class="tile-info-grid">
+                            <div class="tile-info-item">
+                                <span class="info-label">Priority:</span>
+                                <span class="badge" 
+                                      th:classappend="${service.priority.name() == 'HIGH' ? 'badge-danger' : 
+                                                      service.priority.name() == 'MEDIUM' ? 'badge-warning' : 
+                                                      'badge-info'}"
+                                      th:text="${service.priority}">MEDIUM</span>
+                            </div>
+                            <div class="tile-info-item">
+                                <span class="info-label">Category:</span>
+                                <span th:text="${service.categoryName}">Category</span>
+                            </div>
+                            <div class="tile-info-item">
+                                <span class="info-label">Created By:</span>
+                                <span th:text="${service.createdByName}">User Name</span>
+                            </div>
+                            <div class="tile-info-item">
+                                <span class="info-label">Created:</span>
+                                <span th:text="${#temporals.format(service.createdAt, 'dd MMM yyyy')}">Date</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="tile-footer">
+                        <a class="btn btn-secondary btn-sm reassign-btn"
+                           th:href="|#reassign-${service.id}|">
+                            Reassign
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Modals - placed outside the loop to avoid positioning issues -->
+    <div th:each="service : ${services}" th:if="${services != null && !services.isEmpty()}">
+        <div th:id="|reassign-${service.id}|" class="modal">
+            <div class="modal-content">
+                <a href="#" class="modal-close">&times;</a>
+
+                <h3>Reassign Ticket</h3>
+
+                <p class="modal-ticket-info">
+                    <strong>Ticket:</strong>
+                    <span th:text="${service.title}"></span>
+                    (#<span th:text="${service.id}"></span>)
+                </p>
+
+                <form th:action="@{/admin/reassign}" method="post">
+                    <input type="hidden" name="serviceRequestId" th:value="${service.id}">
+
+                    <div class="form-group">
+                        <label for="assignToUser">Assign To <span class="required">*</span></label>
+                        <select id="assignToUser" name="assignedToId" class="form-control" required>
+                            <option value="">Select user...</option>
+                            <option th:each="user : ${users}"
+                                    th:value="${user.id}"
+                                    th:text="${user.name + ' (' + user.email + ')'}">
+                            </option>
+                        </select>
+                    </div>
+
+                    <div class="form-actions">
+                        <a href="#" class="btn btn-secondary">Cancel</a>
+                        <button type="submit" class="btn btn-primary">Reassign</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <footer class="footer">
+        <p>&copy; 2024 Ticket Management System. All rights reserved.</p>
+    </footer>
+</body>
+</html>

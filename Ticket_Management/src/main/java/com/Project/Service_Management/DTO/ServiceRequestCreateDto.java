@@ -29,8 +29,7 @@ public class ServiceRequestCreateDto {
 
     private Priority priority;
 
-    @NotNull(message = "Created User ID is required")
-    @Min(value = 1, message = "User ID must be positive")
+    // createdById is set by the controller, not from form
     private Integer createdById;
 
     @NotNull(message = "Category ID is required")

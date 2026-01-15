@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<div th:fragment="cards">
+
+    <a th:href="@{/manager/tickets/assigned}" class="action-card">
+        <div class="icon">🎯</div>
+        <h3>Assigned Tickets</h3>
+        <p>Tickets assigned to you</p>
+    </a>
+
+    <a th:href="@{/manager/team-tickets}" class="action-card">
+        <div class="icon">👥</div>
+        <h3>Team Tickets</h3>
+        <p>View all team tickets</p>
+    </a>
+
+    <a th:href="@{/manager/reports}" class="action-card">
+        <div class="icon">📊</div>
+        <h3>Reports</h3>
+        <p>Analyze ticket performance</p>
+    </a>
+
+</div>
+
+</body>
+</html>

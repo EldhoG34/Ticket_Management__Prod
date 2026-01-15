@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Request Assignments - Admin Dashboard</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-brand">
+                <a th:href="@{/admin/dashboard}">Ticket Management</a>
+            </div>
+            <div class="nav-menu">
+                <a th:href="@{/admin/dashboard}" class="nav-link">Dashboard</a>
+                <a th:href="@{/admin/assignments}" class="nav-link active">Assignments</a>
+                <a th:href="@{/admin/tickets}" class="nav-link">All Tickets</a>
+                <a th:href="@{/employee/dashboard}" class="nav-link">Employee View</a>
+                <form th:action="@{/logout}" method="post" class="nav-link-form">
+                    <button type="submit" class="nav-link btn-logout">Logout</button>
+                </form>
+            </div>
+        </div>
+    </nav>
+
+    <main class="main-content">
+        <div class="container">
+            <div class="page-header">
+                <div>
+                    <h1>Request Assignments</h1>
+                    <p class="text-muted">View all ticket assignments</p>
+                </div>
+            </div>
+
+            <div th:if="${assignments == null || assignments.isEmpty()}" class="empty-state">
+                <div class="empty-icon">📝</div>
+                <h3>No Assignments Found</h3>
+                <p>There are no request assignments in the system yet.</p>
+            </div>
+
+            <div th:if="${assignments != null && !assignments.isEmpty()}" class="tickets-grid">
+                <div th:each="assignment : ${assignments}" class="ticket-tile">
+                    <div class="tile-header">
+                        <div class="tile-title-section">
+                            <span class="tile-id">#<span th:text="${assignment.id}">1</span></span>
+                            <h3 class="tile-title" th:text="${assignment.title}">Ticket Title</h3>
+                        </div>
+                        <span class="badge tile-status" 
+                              th:classappend="${assignment.status.name() == 'OPEN' ? 'badge-success' : 
+                                              assignment.status.name() == 'IN_PROGRESS' ? 'badge-warning' : 
+                                              'badge-secondary'}"
+                              th:text="${assignment.status}">OPEN</span>
+                    </div>
+                    
+                    <div class="tile-body">
+                        <div class="tile-info-grid">
+                            <div class="tile-info-item">
+                                <span class="info-label">Priority:</span>
+                                <span class="badge" 
+                                      th:classappend="${assignment.priority.name() == 'HIGH' ? 'badge-danger' : 
+                                                      assignment.priority.name() == 'MEDIUM' ? 'badge-warning' : 
+                                                      'badge-info'}"
+                                      th:text="${assignment.priority}">MEDIUM</span>
+                            </div>
+                            <div class="tile-info-item">
+                                <span class="info-label">Assigned To:</span>
+                                <span th:text="${assignment.assignedTo}">User Name</span>
+                            </div>
+                            <div class="tile-info-item">
+                                <span class="info-label">Assigned By:</span>
+                                <span th:text="${assignment.assignedBy}">User Name</span>
+                            </div>
+                            <div class="tile-info-item">
+                                <span class="info-label">Assigned At:</span>
+                                <span th:text="${#temporals.format(assignment.assignedAt, 'dd MMM yyyy HH:mm')}">Date</span>
+                            </div>
+                            <div class="tile-info-item">
+                                <span class="info-label">Created By:</span>
+                                <span th:text="${assignment.createdByName}">User Name</span>
+                            </div>
+                            <div class="tile-info-item">
+                                <span class="info-label">Created:</span>
+                                <span th:text="${#temporals.format(assignment.createdAt, 'dd MMM yyyy')}">Date</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer class="footer">
+        <p>&copy; 2024 Ticket Management System. All rights reserved.</p>
+    </footer>
+</body>
+</html>

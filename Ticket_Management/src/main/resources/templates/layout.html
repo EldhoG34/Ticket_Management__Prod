@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${pageTitle != null ? pageTitle + ' - ' : ''}Ticket Management System">Ticket Management</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+    <nav class="navbar" th:if="${user != null}">
+        <div class="nav-container">
+            <div class="nav-brand">
+                <a th:href="@{/employee/dashboard}">Ticket Management</a>
+            </div>
+            <div class="nav-menu">
+                <a th:href="@{/employee/dashboard}" class="nav-link">Dashboard</a>
+                <a th:href="@{/employee/profile}" class="nav-link">Profile</a>
+                <a th:href="@{/employee/tickets}" class="nav-link">My Tickets</a>
+                <a th:href="@{/employee/tickets/create}" class="nav-link btn-primary">Raise Ticket</a>
+                <form th:action="@{/logout}" method="post" class="nav-link-form">
+                    <button type="submit" class="nav-link btn-logout">Logout</button>
+                </form>
+            </div>
+        </div>
+    </nav>
+
+    <main class="main-content">
+        <div th:replace="${content}"></div>
+    </main>
+
+    <footer class="footer" th:if="${user != null}">
+        <p>&copy; 2024 Ticket Management System. All rights reserved.</p>
+    </footer>
+</body>
+</html>

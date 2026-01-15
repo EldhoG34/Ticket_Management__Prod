@@ -21,7 +21,7 @@ public class UserCreateDto {
     private String email;
 
     @NotBlank(message = "Password cannot be blank")
-    @Size(min = 5,max = 10)
+    @Size(min = 5,max = 20)
     private String password;
 
 }

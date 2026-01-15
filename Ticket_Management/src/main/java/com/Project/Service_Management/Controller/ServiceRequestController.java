@@ -29,10 +29,7 @@ public class ServiceRequestController {
     @GetMapping
     @ResponseStatus(HttpStatus.OK)
     public List<ServiceRequestDto> getAllServiceRequests() {
-        List<ServiceRequest> requests = serviceRequestService.findAll();
-        return requests.stream()
-                .map(this::convertToDto)
-                .toList();
+        return serviceRequestService.findAll();
     }
 
     @GetMapping("{id}")
@@ -119,13 +116,6 @@ public class ServiceRequestController {
         }
         request.setStatus(status);
     }
-
-
-
-
-
-
-
 
     private ServiceRequestDto convertToDto(ServiceRequest request) {
         ServiceRequestDto dto = new ServiceRequestDto();

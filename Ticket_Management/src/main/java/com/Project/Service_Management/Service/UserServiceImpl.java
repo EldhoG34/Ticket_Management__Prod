@@ -5,9 +5,11 @@ import com.Project.Service_Management.Repository.UserRepository;
 import lombok.AllArgsConstructor;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import com.Project.Service_Management.Security.DemoSecurityConfig.*;
 
 import java.util.List;
+import java.util.Optional;
 
 @AllArgsConstructor
 @Service
@@ -27,11 +29,12 @@ public class UserServiceImpl implements UserService{
     }
 
     @Override
+    @Transactional
     public User createUser(User temp) {
-                // Hash the password before saving
+        // Hash the password before saving
         String hashedPassword = passwordEncoder.encode(temp.getPassword());
         temp.setPassword(hashedPassword);
-        return  userRepository.save(temp);
+        return userRepository.save(temp);
     }
 
     @Override
@@ -46,5 +49,10 @@ public class UserServiceImpl implements UserService{
     @Override
     public boolean existsById(int id) {
        return userRepository.existsById(id);
+    }
+
+    @Override
+    public Optional<User> findByEmail(String email) {
+        return userRepository.findByEmail(email);
     }
 }

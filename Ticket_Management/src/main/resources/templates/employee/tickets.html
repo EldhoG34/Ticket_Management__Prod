@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Tickets - Ticket Management System</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-brand">
+                <a th:href="@{/employee/dashboard}">Ticket Management</a>
+            </div>
+            <div class="nav-menu">
+                <a th:href="@{/employee/dashboard}" class="nav-link">Dashboard</a>
+                <a th:href="@{/employee/profile}" class="nav-link">Profile</a>
+                <a th:href="@{/employee/tickets}" class="nav-link active">My Tickets</a>
+                <a th:href="@{/employee/tickets/create}" class="nav-link btn-primary">Raise Ticket</a>
+                <form th:action="@{/logout}" method="post" class="nav-link-form">
+                    <button type="submit" class="nav-link btn-logout">Logout</button>
+                </form>
+            </div>
+        </div>
+    </nav>
+
+    <main class="main-content">
+        <div class="container">
+            <div class="page-header">
+                <h1>My Service Requests</h1>
+                <p class="text-muted">View and manage all your tickets</p>
+                <a th:href="@{/employee/tickets/create}" class="btn btn-primary">Raise New Ticket</a>
+            </div>
+
+            <div th:if="${success}" class="alert alert-success" th:text="${success}">Success message</div>
+            <div th:if="${error}" class="alert alert-error" th:text="${error}">Error message</div>
+
+            <div th:if="${tickets == null || tickets.isEmpty()}" class="empty-state">
+                <div class="empty-icon">📭</div>
+                <h3>No Tickets Yet</h3>
+                <p>You haven't raised any service requests. Click the button above to create your first ticket!</p>
+            </div>
+
+            <div th:if="${tickets != null && !tickets.isEmpty()}" class="tickets-list">
+                <div th:each="ticket : ${tickets}" class="ticket-card">
+                    <div class="ticket-header">
+                        <h3>
+                            <a th:href="@{/employee/tickets/{id}(id=${ticket.id})}" th:text="${ticket.title}">Ticket Title</a>
+                        </h3>
+                        <span class="badge" 
+                              th:classappend="${ticket.status.name() == 'OPEN' ? 'badge-success' : 
+                                              ticket.status.name() == 'IN_PROGRESS' ? 'badge-warning' : 
+                                              'badge-secondary'}"
+                              th:text="${ticket.status}">OPEN</span>
+                    </div>
+                    <p class="ticket-description" th:text="${ticket.description}">Ticket description</p>
+                    <div class="ticket-meta">
+                        <span class="meta-item">
+                            <strong>Priority:</strong> 
+                            <span class="badge" 
+                                  th:classappend="${ticket.priority.name() == 'HIGH' ? 'badge-danger' : 
+                                                  ticket.priority.name() == 'MEDIUM' ? 'badge-warning' : 
+                                                  'badge-info'}"
+                                  th:text="${ticket.priority}">MEDIUM</span>
+                        </span>
+                        <span class="meta-item">
+                            <strong>Category:</strong> <span th:text="${ticket.categoryName}">Category</span>
+                        </span>
+                        <span class="meta-item">
+                            <strong>Created:</strong> 
+                            <span th:text="${#temporals.format(ticket.createdAt, 'dd MMM yyyy HH:mm')}">Date</span>
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer class="footer">
+        <p>&copy; 2024 Ticket Management System. All rights reserved.</p>
+    </footer>
+</body>
+</html>

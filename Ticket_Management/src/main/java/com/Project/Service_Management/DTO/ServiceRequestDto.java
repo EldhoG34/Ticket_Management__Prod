@@ -1,6 +1,7 @@
 package com.Project.Service_Management.DTO;
 
 import com.Project.Service_Management.Entity.Priority;
+import com.Project.Service_Management.Entity.ServiceRequest;
 import com.Project.Service_Management.Entity.Status;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import lombok.AllArgsConstructor;
@@ -30,5 +31,30 @@ public class ServiceRequestDto {
     private String createdByName;
     private Integer categoryId;
     private String categoryName;
+
+    public static ServiceRequestDto convertToDto(ServiceRequest request) {
+        ServiceRequestDto dto = new ServiceRequestDto();
+        dto.setId(request.getId());
+        dto.setTitle(request.getTitle());
+        dto.setDescription(request.getDesc());
+        dto.setStatus(request.getStatus());
+        dto.setPriority(request.getPriority());
+        dto.setCreatedAt(request.getCreatedAt());
+        dto.setUpdatedAt(request.getUpdatedAt());
+
+        // Set createdBy information
+        if (request.getCreatedBy() != null) {
+            dto.setCreatedById(request.getCreatedBy().getId());
+            dto.setCreatedByName(request.getCreatedBy().getName());
+        }
+
+        // Set category information
+        if (request.getCategory() != null) {
+            dto.setCategoryId(request.getCategory().getId());
+            dto.setCategoryName(request.getCategory().getName());
+        }
+
+        return dto;
+    }
 }
 

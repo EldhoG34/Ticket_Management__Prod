@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ticket Details - Ticket Management System</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-brand">
+                <a th:href="@{/employee/dashboard}">Ticket Management</a>
+            </div>
+            <div class="nav-menu">
+                <a th:href="@{/employee/dashboard}" class="nav-link">Dashboard</a>
+                <a th:href="@{/employee/profile}" class="nav-link">Profile</a>
+                <a th:href="@{/employee/tickets}" class="nav-link">My Tickets</a>
+                <a th:href="@{/employee/tickets/create}" class="nav-link btn-primary">Raise Ticket</a>
+                <form th:action="@{/logout}" method="post" class="nav-link-form">
+                    <button type="submit" class="nav-link btn-logout">Logout</button>
+                </form>
+            </div>
+        </div>
+    </nav>
+
+    <main class="main-content">
+        <div class="container">
+            <div class="page-header">
+                <a th:href="@{/employee/tickets}" class="btn btn-secondary">← Back to Tickets</a>
+                <h1>Ticket Details</h1>
+            </div>
+
+            <div class="ticket-details-card">
+                <div class="ticket-details-header">
+                    <h2 th:text="${ticket.title}">Ticket Title</h2>
+                    <div class="ticket-badges">
+                        <span class="badge" 
+                              th:classappend="${ticket.status.name() == 'OPEN' ? 'badge-success' : 
+                                              ticket.status.name() == 'IN_PROGRESS' ? 'badge-warning' : 
+                                              'badge-secondary'}"
+                              th:text="${ticket.status}">OPEN</span>
+                        <span class="badge" 
+                              th:classappend="${ticket.priority.name() == 'HIGH' ? 'badge-danger' : 
+                                              ticket.priority.name() == 'MEDIUM' ? 'badge-warning' : 
+                                              'badge-info'}"
+                              th:text="${ticket.priority}">MEDIUM</span>
+                    </div>
+                </div>
+
+                <div class="ticket-details-body">
+                    <div class="detail-section">
+                        <h3>Description</h3>
+                        <p th:text="${ticket.description}">Ticket description</p>
+                    </div>
+
+                    <div class="details-grid">
+                        <div class="detail-item">
+                            <span class="detail-label">Ticket ID:</span>
+                            <span class="detail-value" th:text="${ticket.id}">1</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="detail-label">Category:</span>
+                            <span class="detail-value" th:text="${ticket.categoryName}">Category</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="detail-label">Created By:</span>
+                            <span class="detail-value" th:text="${ticket.createdByName}">User Name</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="detail-label">Created At:</span>
+                            <span class="detail-value" th:text="${#temporals.format(ticket.createdAt, 'dd MMM yyyy HH:mm')}">Date</span>
+                        </div>
+                        <div class="detail-item" th:if="${ticket.updatedAt != null}">
+                            <span class="detail-label">Last Updated:</span>
+                            <span class="detail-value" th:text="${#temporals.format(ticket.updatedAt, 'dd MMM yyyy HH:mm')}">Date</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer class="footer">
+        <p>&copy; 2024 Ticket Management System. All rights reserved.</p>
+    </footer>
+</body>
+</html>

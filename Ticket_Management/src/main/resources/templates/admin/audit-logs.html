@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Audit Logs - Admin Dashboard</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-brand">
+                <a th:href="@{/admin/dashboard}">Ticket Management</a>
+            </div>
+            <div class="nav-menu">
+                <a th:href="@{/admin/dashboard}" class="nav-link">Dashboard</a>
+                <a th:href="@{/admin/audit-logs}" class="nav-link active">Audit Logs</a>
+                <a th:href="@{/admin/tickets}" class="nav-link">All Tickets</a>
+                <a th:href="@{/employee/dashboard}" class="nav-link">Employee View</a>
+                <form th:action="@{/logout}" method="post" class="nav-link-form">
+                    <button type="submit" class="nav-link btn-logout">Logout</button>
+                </form>
+            </div>
+        </div>
+    </nav>
+
+    <main class="main-content">
+        <div class="container">
+            <div class="page-header">
+                <div>
+                    <h1>Audit Logs</h1>
+                    <p class="text-muted">View all system activity logs</p>
+                </div>
+            </div>
+
+            <div th:if="${auditLogs == null || auditLogs.isEmpty()}" class="empty-state">
+                <div class="empty-icon">📋</div>
+                <h3>No Audit Logs Found</h3>
+                <p>There are no audit logs in the system yet.</p>
+            </div>
+
+            <div th:if="${auditLogs != null && !auditLogs.isEmpty()}" class="tickets-grid">
+                <div th:each="log : ${auditLogs}" class="ticket-tile">
+                    <div class="tile-header">
+                        <div class="tile-title-section">
+                            <span class="tile-id">#<span th:text="${log.id}">1</span></span>
+                            <h3 class="tile-title" th:text="${log.action}">Action</h3>
+                        </div>
+                        <span class="badge badge-info" th:text="${log.action}">Action</span>
+                    </div>
+                    
+                    <div class="tile-body">
+                        <p class="tile-description" th:text="${'Service Request: ' + log.serviceRequestTitle}">Service Request</p>
+                        
+                        <div class="tile-info-grid">
+                            <div class="tile-info-item">
+                                <span class="info-label">Old Status:</span>
+                                <span th:text="${log.oldStatus != null ? log.oldStatus : 'N/A'}">N/A</span>
+                            </div>
+                            <div class="tile-info-item">
+                                <span class="info-label">New Status:</span>
+                                <span th:text="${log.newStatus != null ? log.newStatus : 'N/A'}">N/A</span>
+                            </div>
+                            <div class="tile-info-item">
+                                <span class="info-label">Changed By:</span>
+                                <span th:text="${log.changedByUserName}">User Name</span>
+                            </div>
+                            <div class="tile-info-item">
+                                <span class="info-label">Changed At:</span>
+                                <span th:text="${#temporals.format(log.changedAt, 'dd MMM yyyy HH:mm')}">Date</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer class="footer">
+        <p>&copy; 2024 Ticket Management System. All rights reserved.</p>
+    </footer>
+</body>
+</html>

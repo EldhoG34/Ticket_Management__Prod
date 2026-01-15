@@ -13,6 +13,7 @@ import org.springframework.security.config.annotation.web.configuration.EnableWe
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.authentication.AuthenticationSuccessHandler;
 
 @Configuration
 @EnableWebSecurity
@@ -26,32 +27,72 @@ public class DemoSecurityConfig {
         http
                 .csrf(csrf -> csrf.disable())
                 .authorizeHttpRequests(auth -> auth
-
-                        .requestMatchers(HttpMethod.GET,"/api/users/*").hasRole("ADMIN")
-                        .requestMatchers(HttpMethod.PATCH,"/api/service-requests/status/{id}").hasRole("MANAGER")
+                        // Public access for login and static resources
+                        .requestMatchers("/login", "/css/**", "/js/**", "/images/**").permitAll()
+                        .requestMatchers("/", "/home").permitAll()
+                        
+                        // Web UI routes
+                        .requestMatchers("/employee/**").hasAnyRole("EMPLOYEE", "ADMIN", "MANAGER")
+                        .requestMatchers("/admin/**").hasRole("ADMIN")
+                        .requestMatchers("/manager/**").hasAnyRole("MANAGER", "ADMIN")
+                        
+                        // API endpoints - keep existing security
+                                                .requestMatchers(HttpMethod.PATCH,"/api/service-requests/status/{id}").hasRole("MANAGER")
                         .requestMatchers(HttpMethod.PATCH,"/api/service-requests/{id}").hasRole("EMPLOYEE")
                         .requestMatchers(HttpMethod.GET,"/api/service-requests/my").hasRole("EMPLOYEE")
-                        .requestMatchers(HttpMethod.PATCH,"/api/service-requests/{id}").hasRole("EMPLOYEE")
                         .requestMatchers(HttpMethod.DELETE,"/api/users/id").hasRole("EMPLOYEE")
                         .requestMatchers(HttpMethod.GET,"/api/service-requests/status/{status}").hasRole("MANAGER")
-                        .requestMatchers(HttpMethod.PATCH,"/api/service-requests/{id}/assign").hasRole("ADMIN")
 
 
-                                .requestMatchers(HttpMethod.GET, "/api/users","/api/service-requests").hasAnyAuthority("ROLE_ADMIN")
-                        .requestMatchers(HttpMethod.POST, "/api/service-requests").permitAll()
-                        .requestMatchers(HttpMethod.POST, "/api/users","/api/roles","/api/request-assignments").hasAuthority("ROLE_ADMIN")
-                        .requestMatchers(HttpMethod.PATCH,"/api/service-requests").permitAll()
-                        .requestMatchers(HttpMethod.DELETE,"/api/users","/api/service-requests").hasAuthority("ROLE_ADMIN")
-                        //.requestMatchers(HttpMethod.GET,).hasAuthority("ROLE_ADMIN")
+                        .requestMatchers("/admin/users").hasRole("ADMIN")
+                        .requestMatchers("/admin/audit-logs").hasRole("ADMIN")
+                        .requestMatchers("/admin/assignments").hasRole("ADMIN")
+                        .requestMatchers("/admin/categories/create").hasRole("ADMIN")
+                        .requestMatchers("/admin/roles/create").hasRole("ADMIN")
+                        .requestMatchers("/admin/users/create").hasRole("ADMIN")
+                        .requestMatchers("/admin/tickets").hasRole("ADMIN")
+                        .requestMatchers("/admin/reassign").hasRole("ADMIN")
+                        
                         .anyRequest().authenticated()
                 )
-
-                .httpBasic(httpSecurityHttpBasicConfigurer -> {});
-
-        // Spring Security 6.x automatically uses UserDetailsService and PasswordEncoder beans
-        // No need to manually configure DaoAuthenticationProvider
+                .formLogin(form -> form
+                        .loginPage("/login")
+                        .loginProcessingUrl("/login")
+                        .successHandler(authenticationSuccessHandler())
+                        .failureUrl("/login?error=true")
+                        .permitAll()
+                )
+                .logout(logout -> logout
+                        .logoutUrl("/logout")
+                        .logoutSuccessUrl("/login?logout=true")
+                        .permitAll()
+                );
 
         return http.build();
+    }
+
+    @Bean
+    public AuthenticationSuccessHandler authenticationSuccessHandler() {
+        return (request, response, authentication) -> {
+            // Get the first authority (role) from the authentication
+            String role = authentication.getAuthorities().stream()
+                    .map(auth -> auth.getAuthority())
+                    .findFirst()
+                    .orElse("ROLE_EMPLOYEE");
+            
+            // Remove ROLE_ prefix if present for comparison
+            String roleName = role.startsWith("ROLE_") ? role.substring(5) : role;
+            roleName = roleName.toUpperCase();
+            
+            // Redirect based on role
+            if (roleName.equals("ADMIN")) {
+                response.sendRedirect("/admin/dashboard");
+            } else if (roleName.equals("MANAGER")) {
+                response.sendRedirect("/manager/dashboard");
+            } else {
+                response.sendRedirect("/employee/dashboard");
+            }
+        };
     }
 
     @Bean

@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Employee Dashboard - Ticket Management System</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-brand">
+                <a th:href="@{/employee/dashboard}">Ticket Management</a>
+            </div>
+            <div class="nav-menu">
+                <a th:href="@{/employee/dashboard}" class="nav-link active">Dashboard</a>
+                <a th:href="@{/employee/profile}" class="nav-link">Profile</a>
+                <a th:href="@{/employee/tickets}" class="nav-link">My Tickets</a>
+                <a th:href="@{/employee/tickets/create}" class="nav-link btn-primary">Raise Ticket</a>
+                <form th:action="@{/logout}" method="post" class="nav-link-form">
+                    <button type="submit" class="nav-link btn-logout">Logout</button>
+                </form>
+            </div>
+        </div>
+    </nav>
+
+    <main class="main-content">
+        <div class="container">
+            <div class="page-header">
+                <h1>Welcome, <span th:text="${user.name}">User</span>!</h1>
+                <p class="text-muted">Employee Dashboard</p>
+            </div>
+
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon">🎫</div>
+                    <div class="stat-content">
+                        <h3 th:text="${ticketsCount}">0</h3>
+                        <p>Total Tickets</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">📧</div>
+                    <div class="stat-content">
+                        <h3 th:text="${user.email}">email@example.com</h3>
+                        <p>Email</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="action-cards">
+                <a th:href="@{/employee/tickets/create}" class="action-card">
+                    <div class="action-icon">➕</div>
+                    <h3>Raise a Ticket</h3>
+                    <p>Create a new service request</p>
+                </a>
+                
+                <a th:href="@{/employee/tickets}" class="action-card">
+                    <div class="action-icon">📋</div>
+                    <h3>View My Tickets</h3>
+                    <p>See all your service requests</p>
+                </a>
+                
+                <a th:href="@{/employee/profile}" class="action-card">
+                    <div class="action-icon">👤</div>
+                    <h3>My Profile</h3>
+                    <p>View and manage your profile</p>
+                </a>
+            </div>
+        </div>
+    </main>
+
+    <footer class="footer">
+        <p>&copy; 2024 Ticket Management System. All rights reserved.</p>
+    </footer>
+</body>
+</html>

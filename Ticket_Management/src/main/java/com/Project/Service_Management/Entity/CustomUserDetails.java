@@ -16,19 +16,16 @@ public class CustomUserDetails implements UserDetails {
 
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {
-        // Handle role names - ensure they have ROLE_ prefix (but don't double-add it)
+        // Handle role names - ensure they have ROLE_ prefix for Spring Security
         // Convert to uppercase for case-insensitive matching
         Collection<? extends GrantedAuthority> authorities = user.getRoles().stream()
                 .map(role -> {
                     String roleName = role.getName().toUpperCase();
-                    System.out.println(roleName);
                     // If role already starts with ROLE_, use it as-is, otherwise add the prefix
-                    //String authority = roleName.startsWith("ROLE_") ? roleName : "ROLE_" + roleName;
-                    //System.out.println("🔐 Creating authority: " + authority + " from role: " + role.getName());
-                    return new SimpleGrantedAuthority(roleName);
+                    String authority = roleName.startsWith("ROLE_") ? roleName : "ROLE_" + roleName;
+                    return new SimpleGrantedAuthority(authority);
                 })
                 .toList();
-        System.out.println("✅ Total authorities: " + authorities.size());
         return authorities;
     }
 
@@ -50,4 +47,8 @@ public class CustomUserDetails implements UserDetails {
     @Override public boolean isAccountNonExpired() { return true; }
     @Override public boolean isAccountNonLocked() { return true; }
     @Override public boolean isCredentialsNonExpired() { return true; }
+    
+    public User getUser() {
+        return user;
+    }
 }

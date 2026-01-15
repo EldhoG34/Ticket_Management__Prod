@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create User - Admin Dashboard</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-brand">
+                <a th:href="@{/admin/dashboard}">Ticket Management</a>
+            </div>
+            <div class="nav-menu">
+                <a th:href="@{/admin/dashboard}" class="nav-link">Dashboard</a>
+                <a th:href="@{/admin/tickets}" class="nav-link">All Tickets</a>
+                <a th:href="@{/admin/users/create}" class="nav-link active">Create User</a>
+                <a th:href="@{/employee/dashboard}" class="nav-link">Employee View</a>
+                <form th:action="@{/logout}" method="post" class="nav-link-form">
+                    <button type="submit" class="nav-link btn-logout">Logout</button>
+                </form>
+            </div>
+        </div>
+    </nav>
+
+    <main class="main-content">
+        <div class="container">
+            <div class="page-header">
+                <div>
+                    <h1>Create New User</h1>
+                    <p class="text-muted">Add a new user to the system</p>
+                </div>
+                <a th:href="@{/admin/dashboard}" class="btn btn-secondary">Back to Dashboard</a>
+            </div>
+
+            <div th:if="${success}" class="alert alert-success" th:text="${success}">Success message</div>
+            <div th:if="${error}" class="alert alert-error" th:text="${error}">Error message</div>
+
+            <div class="form-card">
+                <form th:action="@{/admin/users/create}" th:object="${user}" method="post" class="user-form">
+                    <div class="form-group">
+                        <label for="name">Name <span class="required">*</span></label>
+                        <input type="text" id="name" th:field="*{name}" class="form-control" 
+                               placeholder="Enter user's full name" required>
+                        <span th:if="${#fields.hasErrors('name')}" th:errors="*{name}" class="error-message"></span>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="email">Email <span class="required">*</span></label>
+                        <input type="email" id="email" th:field="*{email}" class="form-control" 
+                               placeholder="Enter user's email address" required>
+                        <span th:if="${#fields.hasErrors('email')}" th:errors="*{email}" class="error-message"></span>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="password">Password <span class="required">*</span></label>
+                        <input type="password" id="password" th:field="*{password}" class="form-control"
+                               placeholder="Enter password (5-10 characters)" required>
+                        <span th:if="${#fields.hasErrors('password')}" th:errors="*{password}" class="error-message"></span>
+                        <small class="form-hint">Password must be between 5 and 10 characters</small>
+                    </div>
+
+                    <div class="form-group" th:if="${roles != null && !roles.isEmpty()}">
+                        <label for="roles">Roles</label>
+                        <select id="roles" name="roleIds" class="form-control" multiple>
+                            <option th:each="role : ${roles}" 
+                                    th:value="${role.id}" 
+                                    th:text="${role.name}">Role</option>
+                        </select>
+                        <small class="form-hint">Hold Ctrl (or Cmd on Mac) to select multiple roles</small>
+                    </div>
+
+                    <div class="form-actions">
+                        <a th:href="@{/admin/dashboard}" class="btn btn-secondary">Cancel</a>
+                        <button type="submit" class="btn btn-primary">Create User</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </main>
+
+    <footer class="footer">
+        <p>&copy; 2024 Ticket Management System. All rights reserved.</p>
+    </footer>
+</body>
+</html>

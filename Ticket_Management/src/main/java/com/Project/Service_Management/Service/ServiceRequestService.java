@@ -1,12 +1,13 @@
 package com.Project.Service_Management.Service;
 
+import com.Project.Service_Management.DTO.ServiceRequestDto;
 import com.Project.Service_Management.Entity.ServiceRequest;
 import com.Project.Service_Management.Entity.User;
 
 import java.util.List;
 
 public interface ServiceRequestService {
-    List<ServiceRequest> findAll();
+    List<ServiceRequestDto> findAll();
     ServiceRequest findById(int id);
     ServiceRequest createServiceRequest(ServiceRequest temp);
     void deleteServiceRequest(int id);
@@ -14,4 +15,7 @@ public interface ServiceRequestService {
     boolean existsById(int id);
 
     ServiceRequest updateServiceRequest(ServiceRequest request);
+    
+    List<ServiceRequest> findByCreatedBy(User user);
+    long countByCreatedBy(User user);
 }

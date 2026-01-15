@@ -26,6 +26,7 @@ public class RequestAssignmentImpl implements RequestAssignmentService{
     }
 
     @Override
+    @org.springframework.transaction.annotation.Transactional
     public RequestAssignment createRequestAssignment(RequestAssignment temp) {
         return  requestAssignmentRepository.save(temp);
     }
