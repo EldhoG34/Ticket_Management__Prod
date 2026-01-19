@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Ticket Details</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+
+<div class="container">
+    <h1>Ticket Details</h1>
+
+    <div class="ticket-details-card">
+        <p><strong>Title:</strong> <span th:text="${ticket.title}"></span></p>
+        <p><strong>Status:</strong> <span th:text="${ticket.status}"></span></p>
+        <p><strong>Priority:</strong> <span th:text="${ticket.priority}"></span></p>
+        <p><strong>Created At:</strong> <span th:text="${ticket.createdAt}"></span></p>
+        <p><strong>Created By:</strong> <span th:text="${ticket.createdBy.name}"></span></p>
+    </div>
+
+    <a th:href="@{/manager/dashboard}" class="btn btn-secondary">
+        Back
+    </a>
+</div>
+
+</body>
+</html>

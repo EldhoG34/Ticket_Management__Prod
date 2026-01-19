@@ -38,4 +38,5 @@ public class RequestAssignment {
         this.assignedTo = assignedTo;
         this.assignedBy = assignedBy;
     }
+
 }

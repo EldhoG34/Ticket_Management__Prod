@@ -37,7 +37,8 @@ public class DemoSecurityConfig {
                         .requestMatchers("/manager/**").hasAnyRole("MANAGER", "ADMIN")
                         
                         // API endpoints - keep existing security
-                                                .requestMatchers(HttpMethod.PATCH,"/api/service-requests/status/{id}").hasRole("MANAGER")
+                        .requestMatchers(HttpMethod.GET,"/api/users/*").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.PATCH,"/api/service-requests/status/{id}").hasRole("MANAGER")
                         .requestMatchers(HttpMethod.PATCH,"/api/service-requests/{id}").hasRole("EMPLOYEE")
                         .requestMatchers(HttpMethod.GET,"/api/service-requests/my").hasRole("EMPLOYEE")
                         .requestMatchers(HttpMethod.DELETE,"/api/users/id").hasRole("EMPLOYEE")

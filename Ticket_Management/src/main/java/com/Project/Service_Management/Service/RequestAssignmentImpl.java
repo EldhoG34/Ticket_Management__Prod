@@ -1,9 +1,9 @@
 package com.Project.Service_Management.Service;
 
+import com.Project.Service_Management.DTO.RequestAssignmentDto;
 import com.Project.Service_Management.Entity.RequestAssignment;
-import com.Project.Service_Management.Entity.ServiceRequest;
+import com.Project.Service_Management.Entity.User;
 import com.Project.Service_Management.Repository.RequestAssignmentRepository;
-import com.Project.Service_Management.Repository.ServiceRequestRepository;
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Service;
 
@@ -43,5 +43,10 @@ public class RequestAssignmentImpl implements RequestAssignmentService{
     @Override
     public boolean existsById(int id) {
         return requestAssignmentRepository.existsById(id);
+    }
+
+    @Override
+    public List<RequestAssignmentDto> findAssignedTo(User currentUser) {
+        return requestAssignmentRepository.findByAssignedTo(currentUser).stream().map(RequestAssignmentDto::convertToDto).toList();
     }
 }

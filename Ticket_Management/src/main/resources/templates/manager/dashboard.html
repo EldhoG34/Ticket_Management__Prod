@@ -3,48 +3,89 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Manager Dashboard - Ticket Management System</title>
+    <title>Dashboard - Ticket Management System</title>
     <link rel="stylesheet" th:href="@{/css/style.css}">
 </head>
 <body>
-    <nav class="navbar">
-        <div class="nav-container">
-            <div class="nav-brand">
-                <a th:href="@{/manager/dashboard}">Ticket Management</a>
-            </div>
-            <div class="nav-menu">
-                <a th:href="@{/manager/dashboard}" class="nav-link active">Dashboard</a>
-                <a th:href="@{/employee/dashboard}" class="nav-link">Employee View</a>
-                <form th:action="@{/logout}" method="post" class="nav-link-form">
-                    <button type="submit" class="nav-link btn-logout">Logout</button>
-                </form>
-            </div>
+
+<!-- ================= NAVBAR ================= -->
+<nav class="navbar">
+    <div class="nav-container">
+        <div class="nav-brand">
+            <a th:href="@{/dashboard}">Ticket Management</a>
         </div>
-    </nav>
 
-    <main class="main-content">
-        <div class="container">
-            <div class="page-header">
+        <div class="nav-menu">
+<!--            <a th:href="@{/employee/dashboard}"-->
+<!--               class="nav-link"-->
+<!--               th:classappend="${dashboard == 'EMPLOYEE'} ? ' active'">-->
+<!--                Employee Dashboard-->
+<!--            </a>-->
 
-            <div>
-                <h1>Manager Dashboard</h1>
-                <p class="text-muted">Welcome, <span th:text="${user.name}">Manager</span>!</p>
-            </div>
-            <a th:href="@{/employee/dashboard}" class="btn btn-primary side-button">
-                <span class="btn-icon">👥</span>
-                <span>Employee View</span>
+<!--            <a th:href="@{/manager/dashboard}"-->
+<!--               class="nav-link"-->
+<!--               th:classappend="${dashboard == 'MANAGER'} ? ' active'">-->
+<!--                Manager Dashboard-->
+<!--            </a>-->
+
+            <form th:action="@{/logout}" method="post" class="nav-link-form">
+                <button type="submit" class="nav-link btn-logout">Logout</button>
+            </form>
+        </div>
+    </div>
+</nav>
+
+<!-- ================= MAIN ================= -->
+<main class="main-content">
+    <div class="container">
+
+        <!-- HEADER -->
+        <div class="page-header">
+            <h1>Welcome, <span>Bob Manager</span>!</h1>
+            <a th:href="@{/manager/dashboard(type='EMPLOYEE')}"
+               class="nav-link"
+               th:classappend="${dashboard == 'EMPLOYEE'} ? ' active'">
+                Employee Dashboard
             </a>
+
+            <a th:href="@{/manager/dashboard(type='MANAGER')}"
+               class="nav-link"
+               th:classappend="${dashboard == 'MANAGER'} ? ' active'">
+                Manager Dashboard
+            </a>
+
         </div>
-            <div class="alert alert-info">
-                <strong>Manager Panel</strong> - This is the manager dashboard. You can manage tickets and view reports.
+        <!-- INFO -->
+        <div class="alert alert-info" th:if="${dashboard == 'MANAGER'}">
+            <strong>Manager Panel</strong> – Manage tickets and view reports.
+        </div>
+
+        <div class="alert alert-info" th:if="${dashboard == 'EMPLOYEE'}">
+            <strong>Employee Panel</strong> – Raise tickets and track your requests.
+        </div>
+
+        <!-- ================= ACTION CARDS (ONLY THIS CHANGES) ================= -->
+
+        <!-- MANAGER -->
+        <th:block th:if="${dashboard == 'MANAGER'}">
+            <div class="action-cards"
+                 th:replace="fragments/manager-actions :: cards">
             </div>
+        </th:block>
 
-            
-        </div>
-    </main>
+        <!-- EMPLOYEE -->
+        <th:block th:if="${dashboard == 'EMPLOYEE'}">
+            <div class="action-cards"
+                 th:replace="fragments/employee-actions :: cards">
+            </div>
+        </th:block>
 
-    <footer class="footer">
-        <p>&copy; 2024 Ticket Management System. All rights reserved.</p>
-    </footer>
+    </div>
+</main>
+
+<footer class="footer">
+    <p>&copy; 2024 Ticket Management System. All rights reserved.</p>
+</footer>
+
 </body>
 </html>

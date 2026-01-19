@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Assigned Tickets</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+
+<!-- ================= NAVBAR ================= -->
+<nav class="navbar">
+    <div class="nav-container">
+        <div class="nav-brand">
+            <a th:href="@{/manager/dashboard}">Ticket Management</a>
+        </div>
+        <div class="nav-menu">
+            <a th:href="@{/manager/dashboard}" class="nav-link">Dashboard</a>
+            <form th:action="@{/logout}" method="post" class="nav-link-form">
+                <button type="submit" class="nav-link btn-logout">Logout</button>
+            </form>
+        </div>
+    </div>
+</nav>
+
+<!-- ================= MAIN CONTENT ================= -->
+<main class="main-content">
+    <div class="container">
+
+        <div class="page-header">
+            <h1>Tickets Assigned to Me</h1>
+            <p class="text-muted">View and manage your assigned service requests</p>
+        </div>
+
+        <!-- EMPTY STATE -->
+        <div class="empty-state" th:if="${#lists.isEmpty(assignments)}">
+            <div class="empty-icon">📭</div>
+            <h3>No Assigned Tickets</h3>
+            <p>You currently have no tickets assigned.</p>
+        </div>
+
+        <!-- TICKETS GRID -->
+        <div class="tickets-grid" th:if="${!#lists.isEmpty(assignments)}">
+
+            <div class="ticket-tile" th:each="a : ${assignments}">
+
+                <!-- HEADER -->
+                <div class="tile-header">
+                    <div class="tile-title-section">
+                        <span class="tile-id">#<span th:text="${a.id}">1</span></span>
+                        <h3 class="tile-title" th:text="${a.title}">
+                            Ticket Title
+                        </h3>
+                    </div>
+
+                    <!-- STATUS BADGE -->
+                    <span class="badge"
+                          th:text="${a.status}"
+                          th:classappend="
+                            ${a.status.name() == 'OPEN'} ? ' badge-info' :
+                            (${a.status.name() == 'IN_PROGRESS'} ? ' badge-warning' :
+                             ' badge-success')">
+                    </span>
+                </div>
+
+                <!-- BODY -->
+                <div class="tile-body">
+                    <div class="tile-info-grid">
+
+                        <div class="tile-info-item">
+                            <span class="info-label">Priority</span>
+                            <span class="badge"
+                                  th:text="${a.priority}"
+                                  th:classappend="
+                                    ${a.priority.name() == 'HIGH'} ? ' badge-danger' :
+                                    (${a.priority.name() == 'MEDIUM'} ? ' badge-warning' :
+                                     ' badge-secondary')">
+                            </span>
+                        </div>
+
+                        <div class="tile-info-item">
+                            <span class="info-label">Created By</span>
+                            <span th:text="${a.createdByName}">User</span>
+                        </div>
+
+                        <div class="tile-info-item">
+                            <span class="info-label">Assigned By</span>
+                            <span th:text="${a.assignedBy}">Manager</span>
+                        </div>
+
+                        <div class="tile-info-item">
+                            <span class="info-label">Assigned At</span>
+                            <span th:text="${#temporals.format(a.assignedAt, 'dd MMM yyyy HH:mm')}">
+                                01 Jan 2026
+                            </span>
+                        </div>
+
+                    </div>
+                </div>
+
+                <!-- FOOTER -->
+                <div class="tile-footer">
+                    <a th:href="@{/manager/updateTicketStatus/{id}(id=${a.id})}"
+                       class="btn btn-sm btn-primary">
+                        Update Status
+                    </a>
+                    <a th:href="@{/manager/tickets/{id}(id=${a.id})}"
+                       class="btn btn-sm btn-primary">
+                        View Details
+                    </a>
+                </div>
+
+            </div>
+        </div>
+
+    </div>
+</main>
+
+<footer class="footer">
+    © 2024 Ticket Management System. All rights reserved.
+</footer>
+
+</body>
+</html>
