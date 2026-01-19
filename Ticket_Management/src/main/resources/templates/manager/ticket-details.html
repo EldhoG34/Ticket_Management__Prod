@@ -14,7 +14,7 @@
         <p><strong>Status:</strong> <span th:text="${ticket.status}"></span></p>
         <p><strong>Priority:</strong> <span th:text="${ticket.priority}"></span></p>
         <p><strong>Created At:</strong> <span th:text="${ticket.createdAt}"></span></p>
-        <p><strong>Created By:</strong> <span th:text="${ticket.createdBy.name}"></span></p>
+        <p><strong>Created By:</strong> <span th:text="${ticket.createdByName}"></span></p>
     </div>
 
     <a th:href="@{/manager/dashboard}" class="btn btn-secondary">

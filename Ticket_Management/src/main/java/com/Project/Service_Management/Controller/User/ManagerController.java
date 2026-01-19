@@ -4,6 +4,8 @@ import com.Project.Service_Management.DTO.RequestAssignmentDto;
 import com.Project.Service_Management.Entity.*;
 import com.Project.Service_Management.Exception.ResourceNotFoundException;
 import com.Project.Service_Management.Service.RequestAssignmentService;
+import com.Project.Service_Management.Service.RequestAuditLogService;
+import com.Project.Service_Management.Service.ServiceRequestService;
 import lombok.AllArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.Authentication;
@@ -12,6 +14,7 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 
+import java.time.LocalDateTime;
 import java.util.List;
 
 @Controller
@@ -19,6 +22,8 @@ import java.util.List;
 @AllArgsConstructor
 public class ManagerController {
     private RequestAssignmentService requestAssignmentService;
+    private RequestAuditLogService requestAuditLogService;
+    private ServiceRequestService serviceRequestService;
 
     private User getCurrentUser() {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
@@ -52,25 +57,70 @@ public class ManagerController {
             throw new IllegalArgumentException("Request assignment not found with id: " + id);
         }
         model.addAttribute("ticket", RequestAssignmentDto.convertToDto(temp));
-        return "employee/ticket-details";
+        return "manager/ticket-details";
     }
 
 
-//    @PatchMapping("/status/{id}")
-//    @ResponseStatus(HttpStatus.OK)
-//    public void updateStatus(@PathVariable int id, @RequestBody Status status) {
-//        RequestAssignment request = requestAssignmentService.findById(id);
-//        if (request == null) {
-//            throw new ResourceNotFoundException("Service request not found with id: " + id);
-//        }
-//        request.setStatus(status);
-//    }
+    @PostMapping("/updateTicketStatus/{id}")
+    public String updateStatus(@PathVariable int id, @RequestParam String status, @RequestParam String action) {
+        // Get the RequestAssignment first (id is the assignment id)
+        RequestAssignment assignment = requestAssignmentService.findById(id);
+        if (assignment == null) {
+            throw new ResourceNotFoundException("Request assignment not found with id: " + id);
+        }
+        
+        // Get the ServiceRequest from the assignment
+        ServiceRequest request = assignment.getServiceRequest();
+        if (request == null) {
+            throw new ResourceNotFoundException("Service request not found for assignment id: " + id);
+        }
+        
+        // Get current user for audit log
+        User currentUser = getCurrentUser();
+        if (currentUser == null) {
+            throw new ResourceNotFoundException("Current user not found");
+        }
+        
+        // Parse the enum values from strings
+        Status newStatus;
+        AuditActions auditAction;
+        try {
+            newStatus = Status.valueOf(status.toUpperCase());
+            auditAction = AuditActions.valueOf(action.toUpperCase());
+        } catch (IllegalArgumentException e) {
+            throw new IllegalArgumentException("Invalid status or action value: " + e.getMessage());
+        }
+        
+        // Get old status before updating
+        Status oldStatus = request.getStatus();
+        
+        // Update the status
+        request.setStatus(newStatus);
+        
+        // Save the updated ServiceRequest
+        ServiceRequest savedRequest = serviceRequestService.updateServiceRequest(request);
+        
+        // Create and save the audit log
+        RequestAuditLog auditLog = new RequestAuditLog(
+            auditAction, 
+            oldStatus, 
+            newStatus, 
+            LocalDateTime.now(), 
+            savedRequest, 
+            currentUser
+        );
+        RequestAuditLog savedLog = requestAuditLogService.createRequestAuditLog(auditLog);
+        
+        // Redirect back to the ticket details page
+        return "redirect:/manager/ticket/" + id;
+    }
 
     @GetMapping("updateTicketStatus/{id}")
     public String ShowupdateTicketStatusScreen(@PathVariable int id, Model model) {
         RequestAssignment ticket = requestAssignmentService.findById(id);
         model.addAttribute("ticket", RequestAssignmentDto.convertToDto(ticket));
         model.addAttribute("statuses", Status.values());
+        model.addAttribute("actions", AuditActions.values());
         return "manager/update-ticket-status";
     }
 }

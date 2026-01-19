@@ -49,10 +49,40 @@
                     <p>See Ticket Assignments</p>
                 </a>
 
+                <a th:href="@{/admin/users}" class="action-card">
+                    <div class="action-icon">👥</div>
+                    <h3>All Users</h3>
+                    <p>View and manage all users</p>
+                </a>
+
                 <a th:href="@{/admin/users/create}" class="action-card">
                     <div class="action-icon">➕</div>
                     <h3>Create a User</h3>
                     <p>Add a new user to the system</p>
+                </a>
+
+                <a th:href="@{/admin/audit-logs}" class="action-card">
+                    <div class="action-icon">📋</div>
+                    <h3>Audit Logs</h3>
+                    <p>View all system audit logs</p>
+                </a>
+
+                <a th:href="@{/admin/assignments}" class="action-card">
+                    <div class="action-icon">📝</div>
+                    <h3>Request Assignments</h3>
+                    <p>View all ticket assignments</p>
+                </a>
+
+                <a th:href="@{/admin/categories/create}" class="action-card">
+                    <div class="action-icon">🏷️</div>
+                    <h3>Create Category</h3>
+                    <p>Add a new ticket category</p>
+                </a>
+
+                <a th:href="@{/admin/roles/create}" class="action-card">
+                    <div class="action-icon">🔐</div>
+                    <h3>Create Role</h3>
+                    <p>Add a new user role</p>
                 </a>
 
                 <a th:href="@{/admin/profile}" class="action-card">

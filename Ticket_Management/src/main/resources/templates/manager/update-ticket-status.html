@@ -13,7 +13,7 @@
         <p><strong>Ticket:</strong> <span th:text="${ticket.title}"></span></p>
 
         <form th:action="@{/manager/updateTicketStatus/{id}(id=${ticket.id})}"
-              method="patch">
+              method="post">
 
             <div class="form-group">
                 <label>Status</label>
@@ -24,8 +24,15 @@
                             th:selected="${s == ticket.status}">
                     </option>
                 </select>
-            </div>
 
+                <label>Action</label>
+                <select name="action" class="form-control">
+                    <option th:each="s1 : ${actions}"
+                            th:value="${s1}"
+                            th:text="${s1}">
+                    </option>
+                </select>
+            </div>
             <div class="form-actions">
                 <button type="submit" class="btn btn-primary">
                     Save
