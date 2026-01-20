@@ -5,7 +5,6 @@ import com.Project.Service_Management.Entity.*;
 import com.Project.Service_Management.Service.*;
 import jakarta.validation.Valid;
 import lombok.AllArgsConstructor;;
-import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Controller;
@@ -55,14 +54,17 @@ public class AdminController {
     }
 
     @GetMapping("/tickets")
-    public String tickets(Model model){
+    public String tickets(
+            @RequestParam(defaultValue = "createdAt", required = false) String sortBy,
+            @RequestParam(defaultValue = "desc", required = false) String sortOrder,
+            Model model){
         User currentUser = getCurrentUser();
         if (currentUser == null) {
             return "redirect:/login";
         }
         
-        // Get all service requests (already returns DTOs)
-        List<ServiceRequestDto> services = serviceRequestService.findAll();
+        // Get all service requests with sorting
+        List<ServiceRequestDto> services = serviceRequestService.findAll(sortBy, sortOrder);
         
         // Get all users for reassignment dropdown
         List<User> allUsers = userService.findAll();
@@ -73,6 +75,8 @@ public class AdminController {
         model.addAttribute("user", currentUser);
         model.addAttribute("services", services);
         model.addAttribute("users", userDtos);
+        model.addAttribute("sortBy", sortBy);
+        model.addAttribute("sortOrder", sortOrder);
         return "admin/tickets";
     }
 
@@ -187,15 +191,18 @@ public class AdminController {
     }
 
     @GetMapping("/users")
-    public String listAllUser(Model model){
+    public String listAllUser(
+            @RequestParam(defaultValue = "createdAt", required = false) String sortBy,
+            @RequestParam(defaultValue = "desc", required = false) String sortOrder,
+            Model model){
         User currentUser= getCurrentUser();
         if(currentUser==null)
             return "redirect:/login";
 
-
-        List<User>allUsers=userService.findAll();
-        List<UserDto>userDtos=allUsers.stream().map(user -> {
-            UserDto dto =UserDto.convertToUserDto(user);
+        // Get all users with sorting
+        List<User> allUsers = userService.findAll(sortBy, sortOrder);
+        List<UserDto> userDtos = allUsers.stream().map(user -> {
+            UserDto dto = UserDto.convertToUserDto(user);
             if(user.getRoles()!=null) {
                 Set<RoleDto> roleDtos = user.getRoles().stream().map(role -> {
                             RoleDto roleDto = new RoleDto();
@@ -205,41 +212,56 @@ public class AdminController {
                         .collect(Collectors.toSet());
                 dto.setRoles(roleDtos);
             }
-            return  dto;
+            return dto;
         }).collect(Collectors.toList());
-        model.addAttribute("users",userDtos);
-        model.addAttribute("currentUser",currentUser);
+        
+        model.addAttribute("users", userDtos);
+        model.addAttribute("currentUser", currentUser);
+        model.addAttribute("sortBy", sortBy);
+        model.addAttribute("sortOrder", sortOrder);
         return "admin/users";
     }
 
     @GetMapping("/audit-logs")
-    public String listAuditLogs(Model model){
-        User currentUser=getCurrentUser();
-        if(currentUser==null)
+    public String listAuditLogs(
+            @RequestParam(defaultValue = "changedAt", required = false) String sortBy,
+            @RequestParam(defaultValue = "desc", required = false) String sortOrder, 
+            Model model){
+        User currentUser = getCurrentUser();
+        if(currentUser == null)
             return "redirect:/login";
-        List<RequestAuditLog> auditLogs=requestAuditLogService.findAll();
-        List<RequestAuditLogDto> auditLogDtos= auditLogs.stream()
+        
+        List<RequestAuditLog> auditLogs = requestAuditLogService.findAll(sortBy, sortOrder);
+        List<RequestAuditLogDto> auditLogDtos = auditLogs.stream()
                 .map(RequestAuditLogDto::convertToDto)
                 .collect(Collectors.toList());
+        
         model.addAttribute("auditLogs", auditLogDtos);
         model.addAttribute("currentUser", currentUser);
+        model.addAttribute("sortBy", sortBy);
+        model.addAttribute("sortOrder", sortOrder);
         return "admin/audit-logs";
     }
 
     @GetMapping("/assignments")
-    public  String listAssignments(Model model) {
+    public String listAssignments(
+            @RequestParam(defaultValue = "assignedAt", required = false) String sortBy,
+            @RequestParam(defaultValue = "desc", required = false) String sortOrder, 
+            Model model) {
         User currentUser = getCurrentUser();
-        if (currentUser==null)
+        if (currentUser == null)
             return "redirect:/login";
-        List<RequestAssignment> assignments=requestAssignmentService.findAll();
-        List<RequestAssignmentDto> assignmentDtos=assignments.stream()
+        
+        List<RequestAssignment> assignments = requestAssignmentService.findAll(sortBy,sortOrder);
+        List<RequestAssignmentDto> assignmentDtos = assignments.stream()
                 .map(RequestAssignmentDto::convertToDto)
                 .collect(Collectors.toList());
-        model.addAttribute("currentUser",currentUser);
-        model.addAttribute("assignments",assignmentDtos);
+        
+        model.addAttribute("currentUser", currentUser);
+        model.addAttribute("assignments", assignmentDtos);
+        model.addAttribute("sortBy", sortBy);
+        model.addAttribute("sortOrder", sortOrder);
         return "admin/assignments";
-
-
     }
 
     @GetMapping("/categories/create")

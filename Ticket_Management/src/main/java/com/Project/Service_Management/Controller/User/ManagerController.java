@@ -44,8 +44,8 @@ public class ManagerController {
     }
 
     @GetMapping("/tickets/assignedToMe")
-    public String ticketsAssignedToMe(Model model) {
-        List<RequestAssignmentDto> assignmentDtos = requestAssignmentService.findAssignedTo(getCurrentUser());
+    public String ticketsAssignedToMe(@RequestParam(defaultValue = "assignedAt" ,required = false)String sortBy,@RequestParam(defaultValue = "asc",required = false)String sortOrder, Model model) {
+        List<RequestAssignmentDto> assignmentDtos = requestAssignmentService.findAssignedTo(getCurrentUser(),sortBy,sortOrder);
         model.addAttribute("assignments", assignmentDtos);
         return "manager/assignmentsList"; // ONLY dashboard.html
     }

@@ -79,7 +79,7 @@ public class EmployeeController {
     }
 
     @GetMapping("/tickets")
-    public String viewTickets(Model model) {
+    public String viewTickets(@RequestParam (defaultValue = "createdAt", required = false) String sortBy,@RequestParam (defaultValue = "desc", required = false) String sortOrder, Model model) {
         User currentUser = getCurrentUser();
         if (currentUser == null) {
             return "redirect:/login";
@@ -90,9 +90,14 @@ public class EmployeeController {
         if (user == null) {
             return "redirect:/login";
         }
-
+        List<ServiceRequest> requests;
+        if (sortBy != null && !sortBy.trim().isEmpty()) {
+            requests = serviceRequestService.findByCreatedBy(user, sortBy, sortOrder);
+        } else {
+            requests = serviceRequestService.findByCreatedBy(user);
+        }
         // Get tickets using repository method (avoids lazy loading)
-        List<ServiceRequestDto> tickets = serviceRequestService.findByCreatedBy(user).stream()
+        List<ServiceRequestDto> tickets = requests.stream()
                 .map(this::convertToDto)
                 .collect(Collectors.toList());
 

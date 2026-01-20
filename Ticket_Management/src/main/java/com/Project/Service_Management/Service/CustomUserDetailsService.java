@@ -24,10 +24,6 @@ public class CustomUserDetailsService implements UserDetailsService {
 
         User user = userRepository.findByEmail(email)
                 .orElseThrow(() -> new UsernameNotFoundException("User not found"));
-        System.out.println("🗄️ Password from DB (hashed): " + user.getPassword());
-        user.getRoles().forEach(role ->
-                System.out.println("🔑 Role from DB: " + role.getName())
-        );
         return new CustomUserDetails(user);
     }
 }

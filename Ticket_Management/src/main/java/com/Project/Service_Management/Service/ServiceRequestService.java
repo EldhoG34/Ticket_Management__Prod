@@ -8,6 +8,7 @@ import java.util.List;
 
 public interface ServiceRequestService {
     List<ServiceRequestDto> findAll();
+    List<ServiceRequestDto> findAll(String sortBy, String sortOrder);  
     ServiceRequest findById(int id);
     ServiceRequest createServiceRequest(ServiceRequest temp);
     void deleteServiceRequest(int id);
@@ -18,4 +19,6 @@ public interface ServiceRequestService {
     
     List<ServiceRequest> findByCreatedBy(User user);
     long countByCreatedBy(User user);
+
+    List<ServiceRequest> findByCreatedBy(User user, String sortBy, String sortOrder);
 }

@@ -10,6 +10,7 @@ import java.util.Optional;
 
 public interface UserService {
     List<User> findAll();
+    List<User> findAll(String sortBy, String sortOrder);
     User findById(int id);
     User createUser(User temp);
     void deleteUser(int id);

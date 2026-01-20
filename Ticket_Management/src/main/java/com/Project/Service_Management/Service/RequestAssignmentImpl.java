@@ -5,6 +5,7 @@ import com.Project.Service_Management.Entity.RequestAssignment;
 import com.Project.Service_Management.Entity.User;
 import com.Project.Service_Management.Repository.RequestAssignmentRepository;
 import lombok.AllArgsConstructor;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -15,10 +16,27 @@ public class RequestAssignmentImpl implements RequestAssignmentService{
     private RequestAssignmentRepository requestAssignmentRepository;
 
 
+   
+
     @Override
-    public List<RequestAssignment> findAll() {
-        return requestAssignmentRepository.findAll();
+    public List<RequestAssignment> findAll(String sortBy, String sortOrder) {
+        sortBy = sortBy != null ? sortBy.trim().replaceAll("^['\"]|['\"]$", "") : "assignedAt";
+        String actualSort= switch (sortBy.toLowerCase()) {
+            case "assignedat", "assigned_at", "assigned" -> "assignedAt";
+            case "title" -> "serviceRequest.title";  // Nested property
+            case "status" -> "serviceRequest.status"; // Nested property
+            case "priority" -> "serviceRequest.priority"; // Nested property
+            case "createdby", "created_at", "created" -> "serviceRequest.createdBy.name"; // Nested property
+            case "id" -> "id";
+            default -> "assignedAt"; // Default fallback
+        };
+
+        Sort sort="desc".equalsIgnoreCase(sortOrder)? Sort.by(actualSort).descending():Sort.by(actualSort).ascending();
+
+        return requestAssignmentRepository.findAll(sort);
     }
+
+    
 
     @Override
     public RequestAssignment findById(int id) {
@@ -46,7 +64,20 @@ public class RequestAssignmentImpl implements RequestAssignmentService{
     }
 
     @Override
-    public List<RequestAssignmentDto> findAssignedTo(User currentUser) {
-        return requestAssignmentRepository.findByAssignedTo(currentUser).stream().map(RequestAssignmentDto::convertToDto).toList();
+    public List<RequestAssignmentDto> findAssignedTo(User currentUser, String sortBy, String sortOrder) {
+        sortBy = sortBy != null ? sortBy.trim().replaceAll("^['\"]|['\"]$", "") : "assignedAt";
+        String actualSort= switch (sortBy.toLowerCase()) {
+            case "assignedat", "assigned_at", "assigned" -> "assignedAt";
+            case "title" -> "serviceRequest.title";  // Nested property
+            case "status" -> "serviceRequest.status"; // Nested property
+            case "priority" -> "serviceRequest.priority"; // Nested property
+            case "createdby", "created_at", "created" -> "serviceRequest.createdBy.name"; // Nested property
+            case "id" -> "id";
+            default -> "assignedAt"; // Default fallback
+        };
+
+        Sort sort="desc".equalsIgnoreCase(sortOrder)? Sort.by(actualSort).descending():Sort.by(actualSort).ascending();
+
+        return requestAssignmentRepository.findByAssignedTo(currentUser,sort).stream().map(RequestAssignmentDto::convertToDto).toList();
     }
 }
